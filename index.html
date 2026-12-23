@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vinita Rane portfolio</title>
+<meta name="claude:search" content="An interactive personal portfolio website for a frontend and full stack developer, built from her CV. A holographic ticket in the hero tilts with the pointer and flips to show contact details; skills filter the work timeline, a current energy-dashboard project shows its architecture and data flows in tabs, and an AI chatbot pipeline can be played step by step. Bold cobalt and pink design, like a developer résumé site or personal landing page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1030);--ink:light-dark(#10142e,#eef1ff);--soft:light-dark(#4a5175,#b9c1e8);
+--co:#1638d8;--co2:light-dark(#eaeeff,#141c4a);--pink:#ff8ac0;--line:light-dark(#dde2f7,#25306a);--card:light-dark(#ffffff,#111842);--hi:light-dark(#1638d8,#ff8ac0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+h1,h2,h3{font-family:Unbounded,Inter,sans-serif;line-height:1.05;margin:0}
+h2{font-size:clamp(28px,4vw,44px);font-weight:700}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(40px,6vw,88px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+
+/* sticky nav */
+.navbar{position:sticky;top:0;z-index:10;background:var(--co);color:#fff;transition:box-shadow .2s}
+.navbar.scrolled{box-shadow:0 8px 24px -12px rgba(0,0,0,.5)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px max(5vw,16px)}
+nav b{font-family:Unbounded,sans-serif;font-size:18px}
+nav div{display:flex;gap:4px;flex-wrap:wrap}
+nav a{text-decoration:none;padding:10px 14px;border-radius:999px;font-weight:500}
+nav a:hover,nav a.on{background:rgba(255,255,255,.16)}
+nav a.on{box-shadow:inset 0 -2px 0 var(--pink)}
+
+/* hero */
+header{background:var(--co);color:#fff}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.hero h1{font-size:clamp(40px,6.4vw,76px);font-weight:700}
+.role{font-size:clamp(18px,2vw,22px);margin:18px 0 14px}
+.role .rot{display:inline-block;color:var(--pink);font-weight:600;min-width:9ch}
+.hero p{color:#dbe2ff;max-width:56ch;margin:0 0 26px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:600;text-decoration:none;border:2px solid #fff;background:transparent;color:#fff;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.p{background:var(--pink);border-color:var(--pink);color:#10142e}
+.where{margin-top:22px;font-size:14px;color:#c4ceff}
+
+/* ticket */
+.stage{perspective:1100px;display:grid;justify-items:center;gap:14px;padding:12px 0 8px}
+.ticket{--rx:0deg;--ry:0deg;--mx:50%;--my:50%;--flip:0deg;width:min(100%,400px);aspect-ratio:5/7.4;position:relative;transform:rotateX(var(--rx)) rotateY(calc(var(--ry) + var(--flip)));transition:transform .5s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d;cursor:pointer;border:0;padding:0;background:none;text-align:left;touch-action:pan-y}
+.ticket.moving{transition:transform .12s ease-out}
+.face{position:absolute;inset:0;border-radius:26px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:linear-gradient(160deg,#ffffff 0%,#f1f3ff 100%);color:#10142e;box-shadow:0 40px 60px -30px rgba(0,0,0,.55)}
+.face.back{transform:rotateY(180deg);background:linear-gradient(160deg,#ffe3f0,#ffffff)}
+.face::before{content:"";position:absolute;inset:0;background:conic-gradient(from 120deg at var(--mx) var(--my),#ff8ac088,#7fd6ff88,#c8ff9a77,#ffd36e77,#ff8ac088);mix-blend-mode:multiply;opacity:.7;pointer-events:none}
+.face::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.75),transparent 45%);pointer-events:none}
+.tk{position:relative;z-index:1;height:100%;display:grid;grid-template-rows:auto 1fr auto auto;padding:26px}
+.tk .top{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:#1638d8}
+.tk h3{font-size:clamp(24px,3.2vw,32px);margin-top:22px;align-self:start}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;font-size:14px;margin:12px 0 18px}
+.meta span{display:block;font-size:12px;color:#5a6290}
+.cut{border-top:2px dashed #b9c0e6;margin:0 -26px;position:relative}
+.cut::before,.cut::after{content:"";position:absolute;top:-14px;width:28px;height:28px;border-radius:50%;background:var(--co)}
+.cut::before{left:-14px}.cut::after{right:-14px}
+.tfoot{display:flex;justify-content:space-between;align-items:center;gap:14px;padding-top:18px}
+.tfoot small{font-size:13px;color:#5a6290}
+.qr{width:84px;height:84px;display:grid;grid-template-columns:repeat(9,1fr);gap:2px;flex:none}
+.qr i{background:#10142e;border-radius:1px}.qr i.o{background:transparent}
+.back .tk{grid-template-rows:auto auto 1fr auto}
+.back ul{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:12px;font-size:15px}
+.back ul span{display:block;font-size:12px;color:#5a6290}
+.hint{font-size:14px;color:#c4ceff;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+.hint button{background:rgba(255,255,255,.14);border:0;border-radius:999px;padding:10px 16px;color:#fff;font-weight:600;min-height:44px}
+
+/* figures */
+.figs{background:var(--co2)}
+.figs .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.fig b{display:block;font-family:Unbounded,sans-serif;font-size:clamp(30px,4vw,46px);color:var(--hi)}
+.fig span{color:var(--soft);font-size:15px}
+
+/* filter + work */
+.head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:28px}
+.head p{color:var(--soft);max-width:48ch;margin:0}
+.filter{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:24px}
+.filter b{font-size:14px;margin-right:4px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:500;min-height:40px;transition:background .15s,color .15s}
+.chip:hover{border-color:var(--hi)}
+.chip[aria-pressed=true]{background:var(--hi);color:var(--bg);border-color:var(--hi)}
+.status{font-size:14px;color:var(--soft);margin:-8px 0 20px;min-height:22px}
+.status button{border:0;background:none;color:var(--hi);font-weight:600;text-decoration:underline;padding:4px}
+.tl{display:grid;gap:22px}
+.job{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:28px;padding:28px;border-radius:22px;background:var(--card);border:1px solid var(--line);transition:opacity .25s,transform .25s,border-color .25s}
+.job.dim{opacity:.32;transform:scale(.985)}
+.job.match{border-color:var(--hi)}
+.when{font-weight:600;color:var(--hi)}
+.job h3{font-size:22px;margin:6px 0 4px}
+.place{color:var(--soft);font-size:15px}
+.job ul{margin:0;padding-left:20px;display:grid;gap:8px}
+.job li.extra{display:none}
+.job.open li.extra{display:list-item}
+.more{margin-top:12px;border:0;background:none;color:var(--hi);font-weight:600;padding:8px 0;min-height:44px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tag{font-size:13px;padding:5px 12px;border-radius:999px;background:var(--co2);font-weight:500;border:1px solid transparent}
+button.tag:hover{border-color:var(--hi)}
+.tag.lit{background:var(--hi);color:var(--bg)}
+
+/* project */
+.proj{background:#10142e;color:#eef1ff;transition:opacity .25s}
+.proj.dim{opacity:.4}
+.proj .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:start}
+.proj h2{color:#fff}
+.lead{color:#c4ceff;margin:16px 0 22px}
+.proj .tags .tag{background:#1a2150;color:#dbe2ff}
+.proj .tags .tag.lit{background:var(--pink);color:#10142e}
+.pipe{display:grid;gap:10px}
+.step{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;align-items:center;background:#1a2150;border:2px solid transparent;border-radius:16px;padding:12px 16px;text-align:left;color:#eef1ff;transition:border-color .2s,background .2s}
+.step i{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-style:normal;font-family:Unbounded,sans-serif;font-weight:700;background:#2a3370;color:#fff;transition:background .2s}
+.step b{display:block}.step span{font-size:14px;color:#b9c1e8}
+.step.on{border-color:var(--pink);background:#222b63}
+.step.on i,.step.done i{background:var(--pink);color:#10142e}
+.pctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.pctl button{background:var(--pink);color:#10142e;border:0;border-radius:999px;padding:0 20px;min-height:44px;font-weight:600}
+.pctl small{color:#b9c1e8;font-size:14px}
+.detail{background:#0b1030;border-radius:16px;padding:16px 18px;margin-top:12px;color:#dbe2ff;min-height:76px;font-size:15px}
+
+/* current project */
+.now{background:var(--co2);transition:opacity .25s}
+.now.dim{opacity:.4}
+.badge{display:inline-block;background:var(--pink);color:#10142e;font-weight:600;font-size:14px;padding:6px 14px;border-radius:999px;margin-bottom:16px}
+.now .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:start}
+.now .lead{color:var(--soft)}
+.now .tag{background:var(--card);border-color:var(--line)}.now .tag.lit{background:var(--hi)}
+.pages{display:grid;gap:10px;margin-top:20px}
+.pg{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;padding:14px 16px;background:var(--card);border-radius:14px;border:1px solid var(--line)}
+.pg code{font-weight:600;color:var(--hi);font-size:15px}
+.arch{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px}
+.arch h3{font-size:18px;margin-bottom:6px}
+.arch p{color:var(--soft);font-size:15px;margin:0 0 16px}
+.ar{display:grid;gap:10px;justify-items:center}
+.node{width:100%;text-align:center;padding:14px;border-radius:14px;font-weight:600;border:2px solid var(--hi);background:var(--bg)}
+.node small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.node.api{background:var(--hi);color:var(--bg);border-color:var(--hi)}
+.node.api small{color:inherit;opacity:.85}
+.down{width:2px;height:18px;background:var(--hi)}
+.out{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}
+.flows{margin-top:clamp(28px,4vw,44px)}
+.ftabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.ftabs button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 16px;min-height:44px;font-weight:600}
+.ftabs button[aria-selected=true]{background:var(--hi);color:var(--bg);border-color:var(--hi)}
+.fsteps{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:f}
+.fsteps li{counter-increment:f;display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.fsteps li::before{content:counter(f);width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--pink);color:#10142e;font-weight:700;font-family:Unbounded,sans-serif}
+.fnote{margin:12px 0 0;color:var(--soft);font-size:15px}
+@media (max-width:860px){.now .top{grid-template-columns:minmax(0,1fr)}.pg{grid-template-columns:minmax(0,1fr);gap:2px}.out{grid-template-columns:minmax(0,1fr)}}
+
+/* skills */
+.sk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.grp{padding:26px;border-radius:22px;border:1px solid var(--line);background:var(--card)}
+.grp h3{font-size:18px;margin-bottom:14px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:22px}
+.lang{display:grid;gap:14px}
+.bar{display:grid;grid-template-columns:90px minmax(0,1fr) 40px;gap:12px;align-items:center;font-size:15px}
+.bar div{height:12px;border-radius:99px;background:var(--co2);overflow:hidden}
+.bar div i{display:block;height:100%;background:var(--hi);border-radius:99px;width:0;transition:width 1s ease}
+
+/* contact */
+footer{background:var(--co);color:#fff}
+footer .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:end}
+footer h2{font-size:clamp(32px,5vw,56px)}
+footer p{color:#dbe2ff;max-width:50ch}
+.links{display:grid;gap:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 12px 12px 20px;border-radius:16px;background:rgba(255,255,255,.1);flex-wrap:wrap}
+.row a{text-decoration:none;font-weight:500}
+.row span{color:#c4ceff}
+.row button{background:#fff;color:#1638d8;border:0;border-radius:999px;padding:0 16px;min-height:40px;font-weight:600}
+.copy{margin-top:40px;font-size:13px;color:#b7c2ff}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#10142e;color:#fff;padding:12px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:20}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:860px){
+ .hero,.proj .wrap,footer .wrap{grid-template-columns:minmax(0,1fr)}
+ .figs .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .job{grid-template-columns:minmax(0,1fr);gap:14px}
+ .sk,.two{grid-template-columns:minmax(0,1fr)}
+ .stage{order:-1}
+ .ticket{width:min(100%,320px)}
+ nav b{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}.job,.bar div i,.btn{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="navbar" id="navbar">
+ <nav class="wrap">
+  <b>Vinita Rane</b>
+  <div id="navl"><a href="#work">Work</a><a href="#now">Building now</a><a href="#project">Thesis</a><a href="#skills">Skills</a><a href="#contact">Contact</a></div>
+ </nav>
+</div>
+
+<header>
+ <div class="band" style="padding-top:clamp(20px,4vw,48px)">
+  <div class="wrap hero">
+   <div>
+    <h1>Vinita Rane</h1>
+    <div class="role">Frontend &amp; Full Stack Developer building with <span class="rot" id="rot">React</span></div>
+    <p>I build complex, responsive web and mobile products: ticketing, marketplace and admin frontends, with secure login, automated tests and CI/CD. Master’s in Computer Science; my thesis was Polar Bear, an AI chatbot on Google Vertex AI.</p>
+    <div class="cta">
+     <a class="btn p" href="#work">See my work</a>
+     <button class="btn" id="copyHero" type="button">Copy my email</button>
+     <a class="btn" href="https://linkedin.com/in/vinita-rane-7595671aa" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+    <div class="where">Based in Stuttgart, Germany · English C2 · German B1 · ranevinita02@gmail.com</div>
+   </div>
+   <div class="stage">
+    <button class="ticket" id="ticket" type="button" aria-label="Ticket with Vinita's profile. Press to flip.">
+     <div class="face">
+      <div class="tk">
+       <div class="top"><span>Admit one</span><span>Stuttgart</span></div>
+       <h3>Frontend &amp; Full Stack Developer</h3>
+       <div class="meta">
+        <div><span>Since</span>Dec 2020</div>
+        <div><span>Now</span>NIFTEE GmbH</div>
+        <div><span>Main stack</span>React · Next.js</div>
+        <div><span>Mobile</span>React Native</div>
+       </div>
+       <div class="cut"></div>
+       <div class="tfoot"><div><b>Vinita Rane</b><br><small>Tap to flip</small></div><div class="qr" id="qr" aria-hidden="true"></div></div>
+      </div>
+     </div>
+     <div class="face back">
+      <div class="tk">
+       <div class="top"><span>Backstage pass</span><span>Contact</span></div>
+       <h3>Say hello</h3>
+       <ul>
+        <li><span>Email</span>ranevinita02@gmail.com</li>
+        <li><span>LinkedIn</span>vinita-rane-7595671aa</li>
+        <li><span>Looking for</span>Frontend, full stack and React Native roles in Germany</li>
+       </ul>
+       <div class="tfoot"><small>Tap to flip back</small></div>
+      </div>
+     </div>
+    </button>
+    <div class="hint">Move over the ticket to see the hologram <button id="flipBtn" type="button">Flip ticket</button></div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<section class="figs band" aria-label="Key figures">
+ <div class="wrap" id="figs"></div>
+</section>
+
+<section class="band" id="work">
+ <div class="wrap">
+  <div class="head"><h2>Where I’ve worked</h2><p>Five years across healthcare, climate tech and live-event ticketing. Pick a technology to see where I used it.</p></div>
+  <div class="filter" id="filter"><b>Filter by</b></div>
+  <div class="status" id="status" aria-live="polite"></div>
+  <div class="tl" id="jobs"></div>
+ </div>
+</section>
+
+<section class="now band" id="now">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <span class="badge">Building now · personal project · started Dec 2026</span>
+    <h2>Green Power Copilot</h2>
+    <p class="lead">A live dashboard of German electricity generation, with an AI assistant that answers questions from the same data. I’m building it in Angular and NestJS as a 15-day, senior-level project.</p>
+    <div class="pages">
+     <div class="pg"><code>/dashboard</code><span>Today’s generation by source and the renewable share</span></div>
+     <div class="pg"><code>/history</code><span>A chart for any date range and set of sources</span></div>
+     <div class="pg"><code>/assistant</code><span>Answers questions like “When was solar highest last week?” using numbers from its own API</span></div>
+    </div>
+    <div class="tags" id="gtags"></div>
+   </div>
+   <div class="arch">
+    <h3>Architecture</h3>
+    <p>The API is the only part that knows about SMARD, the database and the AI model, so secrets stay off the browser and each can change without touching Angular.</p>
+    <div class="ar">
+     <div class="node">Angular app<small>pages · components · services</small></div>
+     <div class="down"></div>
+     <div class="node api">NestJS API<small>controllers · services · adapters</small></div>
+     <div class="down"></div>
+     <div class="out">
+      <div class="node">PostgreSQL<small>readings · imports · users</small></div>
+      <div class="node">SMARD<small>open energy data</small></div>
+      <div class="node">AI model<small>3 tested tools</small></div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <div class="flows">
+   <h3 style="font-size:20px">How the pieces talk</h3>
+   <div class="ftabs" role="tablist" id="ftabs"></div>
+   <ol class="fsteps" id="fsteps"></ol>
+   <p class="fnote" id="fnote"></p>
+  </div>
+ </div>
+</section>
+
+<section class="proj band" id="project">
+ <div class="wrap">
+  <div>
+   <h2>Polar Bear: an AI chatbot for carbon credits</h2>
+   <p class="lead">My Master’s thesis, deployed on the Freeze Carbon portal. It recommends carbon credit projects and refines its suggestions to each user’s preferences.</p>
+   <div class="tags" id="ptags"></div>
+  </div>
+  <div>
+   <div class="pctl"><button id="play" type="button">Play the pipeline</button><small>or pick a step</small></div>
+   <div class="pipe" id="pipe"></div>
+   <div class="detail" id="detail" aria-live="polite">A recommendation travels through five stages, from raw project data to a conversation.</div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="skills">
+ <div class="wrap">
+  <div class="head"><h2>What I work with</h2><p>Tap any skill to jump to the work where I used it. AI coding tools (GitHub Copilot, Cursor, Claude) are part of my daily workflow.</p></div>
+  <div class="sk" id="sk"></div>
+  <div class="two">
+   <div class="grp"><h3>Education</h3><p style="margin:0"><b>Master’s in Computer Science</b><br><span style="color:var(--soft)">Hochschule Schmalkalden, Germany · Oct 2022 – 2025</span></p></div>
+   <div class="grp"><h3>Languages</h3>
+    <div class="lang" id="lang">
+     <div class="bar"><b>English</b><div><i data-w="100"></i></div><span>C2</span></div>
+     <div class="bar"><b>German</b><div><i data-w="50"></i></div><span>B1</span></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<footer class="band" id="contact">
+ <div class="wrap">
+  <div>
+   <h2>Let’s build something people use every day.</h2>
+   <p>Open to frontend, full stack and React Native roles in Germany, and happy to relocate.</p>
+  </div>
+  <div class="links">
+   <div class="row"><a href="mailto:ranevinita02@gmail.com">Email <span>ranevinita02@gmail.com</span></a><button id="copyFoot" type="button">Copy</button></div>
+   <div class="row"><a href="https://linkedin.com/in/vinita-rane-7595671aa" target="_blank" rel="noopener">LinkedIn <span>vinita-rane-7595671aa</span></a></div>
+   <div class="row"><span style="color:#fff;font-weight:500">Location</span><span>Stuttgart, Germany</span></div>
+  </div>
+ </div>
+ <div class="wrap copy">© 2026 Vinita Rane</div>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const figs=[[5,"+","years building web and mobile apps"],[3,"","product companies, 2 countries"],[25,"%","platform speed-up from my Go services"],[40,"%","better bug detection with Selenium tests"]];
+$('figs').innerHTML=figs.map(([n,s,t])=>`<div class="fig"><b data-n="${n}" data-s="${s}">${n}${s}</b><span>${t}</span></div>`).join('');
+
+const jobs=[
+ {when:"Feb 2025 – now",co:"NIFTEE GmbH",role:"Frontend / Full Stack Developer",place:"Germany · live-event ticketing",
+  pts:["Main contributor to the web frontend of VelvetPass: a ticket wallet, a secondary ticket marketplace and public shareable ticket pages, in English and German.","Core developer of the React Native ticketing app for iOS and Android, with regular App Store and Google Play releases, rotating QR codes, push notifications and dark mode.","Built, maintained and revamped the form-heavy admin panel, with a consistent REST API pattern and an upgrade to the backend’s v2 API.","Login and session handling with OpenID Connect / PKCE and JWT, including single sign-on for partner apps.","Offline support with a service worker, cache-then-refresh data loading, and a tilt-reactive holographic ticket view (like the one at the top of this page).","Created a web app version of the React Native app for third-party integration.","PayPal payment integration, Cypress/Detox/Jest tests and regular code reviews."],
+  tags:["TypeScript","React","Next.js","React Native","Tailwind CSS","MUI","React Query","Redux Toolkit","Zustand","REST APIs","OAuth2 / OpenID Connect","JWT","Cypress","Jest","Detox","HTML","CSS"]},
+ {when:"May 2023 – Feb 2025",co:"Freeze Carbon",role:"Full Stack Developer",place:"Frankfurt, Germany · climate tech",
+  pts:["Designed and developed customer-facing features for a B2B SaaS application in React and TypeScript (also built in Angular).","Built and maintained a carbon credit marketplace with React, TypeScript and Tailwind CSS.","Implemented backend services in GoLang, improving platform performance by 25%, and managed cloud infrastructure on GCP.","Improved CI/CD pipelines with Docker and Terraform, reducing build times.","GraphQL for data visualization, MUI for responsive UI, Cypress and JUnit for tests."],
+  tags:["React","Angular","TypeScript","JavaScript","Tailwind CSS","MUI","GoLang","GCP","GraphQL","Docker","Terraform","CI/CD","Cypress","JUnit"]},
+ {when:"Dec 2020 – Sep 2022",co:"Periscope Tech",role:"Software Developer",place:"Mumbai, India · healthcare",
+  pts:["Contributed to the Angular (v11/12) and TypeScript frontend of a medical consultation application for R1 RCM, a US healthcare revenue cycle management company.","Built a mobile-responsive e-commerce website with React, Node.js and MongoDB, with faster load times through image compression and lazy loading.","Integrated REST APIs and used Redux for state management.","Automated testing with Selenium, improving bug detection efficiency by 40%; agile sprints and code reviews."],
+  tags:["Angular","TypeScript","React","Node.js","MongoDB","Redux","REST APIs","Selenium","HTML","CSS"]}
+];
+const ptags=["React","Python","GCP","Vertex AI","LangChain","RAG","PostgreSQL","pgvector","Dialogflow CX"];
+const gtags=["Angular","TypeScript","NestJS","PostgreSQL","httpResource","JWT","zod","GCP"];
+const flows=[
+ ["Hourly import",["A timer calls POST /api/import with a shared secret (@nestjs/schedule locally, Cloud Scheduler in production).","The import service takes a lock, so two imports never run at once.","For each of the 11 sources, the SMARD service downloads the latest weekly files with a timeout and retries.","Rows are saved with an upsert, so repeated values update instead of duplicating; the run is logged and the cache cleared."],"SMARD is only ever touched here."],
+ ["Opening the dashboard",["Angular lazy-loads the page; its httpResource asks GenerationApi for the summary.","The request reaches /api/generation/summary through the dev proxy or the same address in production.","On a cache hit the API answers at once; on a miss one SQL query runs and the result is cached for five minutes.","The response carries dataUpdatedAt, and Angular warns when the data is more than six hours old."],"The dashboard keeps working even when SMARD is down."],
+ ["Asking the assistant",["A route guard checks the login; the chat page sends the question with the access token.","JWT guard, request limit and a length check run before the assistant service.","The model gets the question, today’s date in German time and three tool descriptions; zod checks every tool call.","The answer streams back as tool, text and done events, with a sources line linking to the same chart."],"The model never sees the database: it can only ask for three calculations that are written and tested."],
+ ["Expired login",["A request returns 401 because the 15-minute access token expired.","The Angular interceptor starts one refresh while other failing requests wait.","The HttpOnly cookie goes to /api/auth/refresh, which checks the stored hash and rotates the refresh token.","Waiting requests repeat with the new token; if refresh fails, the user goes to the login page."],"One refresh, no matter how many requests fail at once."]];
+
+const sk=[["Frontend",["TypeScript","JavaScript","React","Next.js","Angular","React Native","Vue.js","HTML","CSS","Tailwind CSS","MUI","Bootstrap","Redux","Redux Toolkit","Zustand","React Query"]],
+ ["APIs and auth",["REST APIs","GraphQL","OAuth2 / OpenID Connect","JWT"]],
+ ["Testing and DevOps",["Cypress","Jest","Detox","Selenium","JUnit","CI/CD","Docker","Terraform","GCP","AWS"]],
+ ["Backend, data and AI",["Node.js","GoLang","Python","PostgreSQL","pgvector","MongoDB","Firebase","Vertex AI","LangChain","RAG","Dialogflow CX"]]];
+
+const quick=["React","Next.js","React Native","Angular","NestJS","TypeScript","GoLang","Python","PostgreSQL","GCP","Cypress","GraphQL"];
+$('filter').innerHTML+=quick.map(t=>`<button class="chip" type="button" data-t="${t}" aria-pressed="false">${t}</button>`).join('');
+
+$('jobs').innerHTML=jobs.map((j,i)=>`<article class="job" id="job${i}"><div><div class="when">${j.when}</div><h3>${j.co}</h3><div class="place">${j.role}<br>${j.place}</div></div><div><ul>${j.pts.map((p,k)=>`<li class="${k>2?'extra':''}">${p}</li>`).join('')}</ul>${j.pts.length>3?`<button class="more" type="button" aria-expanded="false">Show ${j.pts.length-3} more highlights</button>`:''}<div class="tags">${j.tags.map(t=>`<button class="tag" type="button" data-t="${t}">${t}</button>`).join('')}</div></div></article>`).join('');
+$('ptags').innerHTML=ptags.map(t=>`<button class="tag" type="button" data-t="${t}">${t}</button>`).join('');
+$('gtags').innerHTML=gtags.map(t=>`<button class="tag" type="button" data-t="${t}">${t}</button>`).join('');
+$('ftabs').innerHTML=flows.map((f,i)=>`<button type="button" role="tab" data-f="${i}" aria-selected="${i===0}">${f[0]}</button>`).join('');
+const showFlow=i=>{document.querySelectorAll('#ftabs button').forEach(b=>b.setAttribute('aria-selected',+b.dataset.f===i));$('fsteps').innerHTML=flows[i][1].map(s=>`<li><span>${s}</span></li>`).join('');$('fnote').textContent=flows[i][2]};
+showFlow(0);
+$('ftabs').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b)showFlow(+b.dataset.f)});
+$('sk').innerHTML=sk.map(([h,a])=>`<div class="grp"><h3>${h}</h3><div class="tags" style="margin:0">${a.map(t=>`<button class="tag" type="button" data-t="${t}" data-jump="1">${t}</button>`).join('')}</div></div>`).join('');
+
+/* filter */
+let cur=null;
+function setFilter(t,jump){
+ cur=(cur===t&&!jump)?null:t;
+ document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.t===cur));
+ document.querySelectorAll('.tag').forEach(c=>c.classList.toggle('lit',c.dataset.t===cur));
+ const hits=[];
+ jobs.forEach((j,i)=>{const el=$('job'+i),m=cur&&j.tags.includes(cur);el.classList.toggle('dim',!!cur&&!m);el.classList.toggle('match',!!m);if(m)hits.push(j.co)});
+ const gm=cur&&gtags.includes(cur);if(gm)hits.push('Green Power Copilot (in progress)');
+ $('now').classList.toggle('dim',!!cur&&!gm);
+ const pm=cur&&ptags.includes(cur);if(pm)hits.push('Polar Bear project');
+ document.querySelector('.proj').classList.toggle('dim',!!cur&&!pm);
+ $('status').innerHTML=cur?`<b>${cur}</b>: used at ${hits.length?hits.join(', '):'—'} <button type="button" id="clr">Clear filter</button>`:'';
+ if(jump&&cur){const first=jobs.findIndex(j=>j.tags.includes(cur));(first>=0?$('job'+first):gm?$('now'):pm?$('project'):$('work')).scrollIntoView({behavior:still?'auto':'smooth',block:'center'})}
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-t]');if(b){setFilter(b.dataset.t,!!b.dataset.jump);return}
+ if(e.target.id==='clr'){cur=null;setFilter(null)}
+ const m=e.target.closest('.more');if(m){const j=m.closest('.job'),o=j.classList.toggle('open');m.setAttribute('aria-expanded',o);m.textContent=o?'Show fewer':'Show '+(j.querySelectorAll('li.extra').length)+' more highlights'}
+});
+
+/* pipeline */
+const pipe=[["Scrape","Web scraping of carbon credit project data","Project descriptions and company data are collected from the web as the raw material for recommendations."],
+ ["Embed","Text embeddings in PostgreSQL + pgvector","Each text is turned into an embedding and stored with company data in PostgreSQL using pgvector."],
+ ["Search","Semantic similarity search","A user’s question is matched against the stored embeddings to find the most relevant projects and terms."],
+ ["Summarize","LangChain summarization (RAG)","Retrieved projects are summarized with LangChain and an LLM on Vertex AI: retrieval-augmented generation."],
+ ["Chat","Dialogflow CX conversation","Dialogflow CX runs the conversation on the Freeze Carbon portal and refines the query to the user’s preferences."]];
+$('pipe').innerHTML=pipe.map(([b,s],i)=>`<button class="step" type="button" data-i="${i}"><i>${i+1}</i><div><b>${b}</b><span>${s}</span></div></button>`).join('');
+const steps=[...document.querySelectorAll('.step')];
+function show(i){steps.forEach((s,k)=>{s.classList.toggle('on',k===i);s.classList.toggle('done',k<i)});$('detail').textContent=pipe[i][2]}
+steps.forEach(s=>s.addEventListener('click',()=>{stop();show(+s.dataset.i)}));
+let timer=null;
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Play the pipeline'}
+$('play').addEventListener('click',()=>{if(timer){stop();return}let i=0;show(0);$('play').textContent='Pause';timer=setInterval(()=>{i++;if(i>=pipe.length){stop();return}show(i)},1800)});
+
+/* rotating word */
+const words=["React","Next.js","React Native","Angular","TypeScript","Go"];let w=0;
+if(!still)setInterval(()=>{w=(w+1)%words.length;$('rot').textContent=words[w]},2200);
+
+/* qr */
+let s=7,cells='';
+for(let i=0;i<81;i++){const r=Math.floor(i/9),c=i%9;const corner=(r<3&&c<3)||(r<3&&c>5)||(r>5&&c<3);s=(s*31+11)%97;const on=corner?!(r%3===1&&c%3===1):s%2===0;cells+=`<i class="${on?'':'o'}"></i>`}
+$('qr').innerHTML=cells;
+
+/* ticket tilt + flip */
+const t=$('ticket');let flipped=false;
+const flip=()=>{flipped=!flipped;t.style.setProperty('--flip',flipped?'180deg':'0deg')};
+t.addEventListener('click',flip);$('flipBtn').addEventListener('click',flip);
+let over=false;
+const setTilt=(x,y)=>{
+ t.style.setProperty('--mx',(x*100)+'%');t.style.setProperty('--my',(y*100)+'%');
+ const k=still?6:18;
+ t.style.setProperty('--ry',((x-.5)*(flipped?-k:k))+'deg');t.style.setProperty('--rx',(-(y-.5)*k)+'deg');
+};
+t.addEventListener('pointerenter',()=>{over=true;t.classList.add('moving')});
+t.addEventListener('pointermove',e=>{over=true;t.classList.add('moving');const b=t.getBoundingClientRect();setTilt(Math.min(1,Math.max(0,(e.clientX-b.left)/b.width)),Math.min(1,Math.max(0,(e.clientY-b.top)/b.height)))});
+const leave=()=>{over=false;t.classList.remove('moving');setTilt(.5,.5)};
+t.addEventListener('pointerleave',leave);t.addEventListener('pointercancel',leave);
+/* gentle idle sway so the hologram shows on phones and before anyone hovers */
+if(!still){let t0=performance.now();const sway=n=>{if(!over){const a=(n-t0)/1000;setTilt(.5+Math.sin(a*.9)*.28,.5+Math.cos(a*.7)*.22)}requestAnimationFrame(sway)};requestAnimationFrame(sway)}
+
+/* copy email */
+const toast=m=>{const el=$('toast');el.textContent=m;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)};
+const copy=async()=>{try{await navigator.clipboard.writeText('ranevinita02@gmail.com');toast('Email copied: ranevinita02@gmail.com')}catch(e){toast('ranevinita02@gmail.com')}};
+$('copyHero').addEventListener('click',copy);$('copyFoot').addEventListener('click',copy);
+
+/* count-up + language bars when visible */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;
+ if(e.target.id==='figs'&&!still){e.target.querySelectorAll('b').forEach(b=>{const n=+b.dataset.n,sfx=b.dataset.s;let k=0;const st=setInterval(()=>{k++;b.textContent=Math.round(n*k/24)+sfx;if(k>=24)clearInterval(st)},30)})}
+ if(e.target.id==='lang')e.target.querySelectorAll('i').forEach(i=>i.style.width=i.dataset.w+'%');
+ io.unobserve(e.target)}),{threshold:.4});
+io.observe($('figs'));io.observe($('lang'));
+if(still)document.querySelectorAll('#lang i').forEach(i=>i.style.width=i.dataset.w+'%');
+
+/* nav: shadow + active section */
+const secs=['work','now','project','skills','contact'].map(id=>$(id));
+const navIo=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)document.querySelectorAll('#navl a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
+secs.forEach(s=>navIo.observe(s));
+addEventListener('scroll',()=>$('navbar').classList.toggle('scrolled',scrollY>10),{passive:true});
+}
+</script>
+</body>
+</html>
